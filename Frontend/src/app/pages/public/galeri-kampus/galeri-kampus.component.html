@@ -1,0 +1,251 @@
+
+<div class="min-h-screen bg-white font-inter relative">
+
+  <!-- HERO SECTION -->
+  <app-hero-section bgText="GALERI KAMPUS">
+
+    <nav
+      hero-breadcrumb
+      class="flex mb-4 md:mb-6 text-sm font-medium text-white/50"
+      aria-label="Breadcrumb"
+    >
+      <ol class="inline-flex items-center space-x-1 md:space-x-3">
+
+        <li class="inline-flex items-center">
+          <a href="/" class="hover:text-white transition-colors">
+            Beranda
+          </a>
+        </li>
+
+        <li>
+          <div class="flex items-center">
+            <i class="fa-solid fa-chevron-right text-[10px] md:text-xs mx-2"></i>
+            <span class="text-white">Profil Kampus</span>
+          </div>
+        </li>
+
+        <li>
+          <div class="flex items-center">
+            <i class="fa-solid fa-chevron-right text-[10px] md:text-xs mx-2"></i>
+            <span class="text-[#FF7F11]">Galeri Kampus</span>
+          </div>
+        </li>
+
+      </ol>
+    </nav>
+
+    <h1
+      hero-title
+      class="text-[36px] sm:text-4xl md:text-7xl font-bold font-Inter tracking-tighter"
+    >
+      Galeri <span class="text-[#FF7F11]">Kampus</span>
+    </h1>
+
+    <p
+      hero-description
+      class="text-white/60 max-w-[800px] text-[18px] md:text-xl leading-relaxed font-light"
+    >
+      Momen kegiatan, fasilitas, dan kehidupan kampus dalam dokumentasi.
+    </p>
+
+  </app-hero-section>
+
+
+  <!-- GALERI CONTENT -->
+  <section class="relative z-20 -mt-20 pb-16 md:pb-24 px-4 md:px-8 lg:px-12">
+
+    <div
+      class="max-w-7xl mx-auto bg-white rounded-[2rem] shadow-2xl p-8 md:p-12 lg:p-16 border border-gray-100"
+    >
+
+      <!-- FILTER KATEGORI -->
+      <div class="flex justify-center mb-10">
+
+        <div
+          class="inline-flex max-w-full overflow-x-auto gap-1 bg-slate-50 border border-slate-200 rounded-full p-1.5"
+          role="group"
+          aria-label="Filter kategori galeri"
+        >
+
+          <button
+            *ngFor="let k of kategoriGaleri"
+            type="button"
+            (click)="pilihKategori(k)"
+            [attr.aria-pressed]="selectedKategori === k"
+            class="px-5 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-colors"
+            [ngClass]="selectedKategori === k
+              ? 'bg-[#051D47] text-white'
+              : 'text-slate-600 hover:text-[#051D47]'"
+          >
+            {{ k }}
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- LOADING -->
+      <div
+        *ngIf="loading"
+        class="flex flex-col items-center justify-center py-16 text-slate-500"
+      >
+
+        <i class="fa-solid fa-spinner fa-spin text-4xl text-[#FF7F11] mb-4"></i>
+
+        <p class="text-sm font-medium">
+          Memuat dokumentasi kampus...
+        </p>
+
+      </div>
+
+
+      <!-- PESAN ERROR SELAIN BACKEND MATI -->
+      <div
+        *ngIf="!loading && errorMessage && !isUsingSampleData"
+        class="flex flex-col items-center justify-center py-16 text-center"
+      >
+
+        <i class="fa-solid fa-triangle-exclamation text-4xl text-red-400 mb-4"></i>
+
+        <p class="text-red-600 font-semibold">
+          {{ errorMessage }}
+        </p>
+
+        <button
+          type="button"
+          (click)="loadGaleri()"
+          class="mt-5 px-6 py-2.5 bg-[#051D47] text-white rounded-xl text-sm font-semibold hover:bg-[#0A2656] transition-all"
+        >
+
+          <i class="fa-solid fa-rotate-right mr-2"></i>
+          Coba Lagi
+
+        </button>
+
+      </div>
+
+
+      <!-- GRID GALERI -->
+      <!-- Tetap ditampilkan ketika menggunakan data contoh frontend -->
+      <div
+        *ngIf="!loading && galeriTampil.length > 0"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+      >
+
+        <article
+          *ngFor="let g of galeriTampil"
+          class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group"
+        >
+
+          <!-- FOTO -->
+          <div
+            class="aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center"
+          >
+
+            <img
+              *ngIf="g.foto"
+              [src]="g.foto"
+              [alt]="g.judul"
+              (error)="g.foto = ''"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+
+            <div
+              *ngIf="!g.foto"
+              class="flex flex-col items-center justify-center text-slate-300"
+            >
+
+              <i class="fa-regular fa-image text-4xl mb-2"></i>
+
+              <span class="text-xs">
+                Foto tidak tersedia
+              </span>
+
+            </div>
+
+          </div>
+
+
+          <!-- INFORMASI GALERI -->
+          <div class="px-2 pt-4 pb-2">
+
+            <span
+              class="inline-block px-3 py-1 rounded-full bg-orange-50 text-[#FF7F11] text-xs font-semibold mb-3"
+            >
+              {{ g.kategori }}
+            </span>
+
+            <h3 class="font-bold text-[#051D47] text-base">
+              {{ g.judul }}
+            </h3>
+
+            <p class="mt-2 text-sm text-slate-500 leading-relaxed">
+              {{ g.deskripsi }}
+            </p>
+
+          </div>
+
+        </article>
+
+      </div>
+
+
+      <!-- DATA KOSONG -->
+      <div
+        *ngIf="
+          !loading &&
+          !errorMessage &&
+          galeriTampil.length === 0
+        "
+        class="flex flex-col items-center justify-center text-center py-16"
+      >
+
+        <div
+          class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-5"
+        >
+          <i class="fa-regular fa-images text-4xl text-slate-300"></i>
+        </div>
+
+        <h3 class="font-bold text-[#051D47] text-lg">
+          Belum Ada Dokumentasi
+        </h3>
+
+        <p class="text-slate-500 text-sm mt-2">
+          Belum ada dokumentasi untuk kategori yang dipilih.
+        </p>
+
+      </div>
+
+
+      <!-- JUMLAH GALERI -->
+      <div
+        *ngIf="!loading && galeri.length > 0"
+        class="mt-10 pt-6 border-t border-slate-100 text-center"
+      >
+
+        <p class="text-sm text-slate-500">
+
+          Menampilkan
+
+          <span class="font-bold text-[#051D47]">
+            {{ galeriTampil.length }}
+          </span>
+
+          dari
+
+          <span class="font-bold text-[#051D47]">
+            {{ galeri.length }}
+          </span>
+
+          dokumentasi kampus.
+
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</div>

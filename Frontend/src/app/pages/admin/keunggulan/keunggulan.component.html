@@ -1,0 +1,359 @@
+<div class="space-y-6">
+
+  <!-- HEADER HALAMAN -->
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+
+    <div>
+      <h2 class="text-2xl font-['Biryani'] font-bold text-[#051D47]">
+        Kelola <span class="text-[#FF7F11]">Keunggulan Kampus</span>
+      </h2>
+
+      <p class="text-slate-500 text-sm mt-1">
+        Kelola nilai lebih dan keunggulan pendidikan di PSDKU Lumajang.
+      </p>
+    </div>
+
+    <div class="flex gap-3">
+
+      <button
+        type="button"
+        (click)="loadData()"
+        [disabled]="loading"
+        class="px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-sm font-bold hover:bg-slate-50"
+        title="Refresh"
+      >
+        <i
+          class="fa-solid fa-rotate-right"
+          [class.fa-spin]="loading"
+        ></i>
+      </button>
+
+      <button
+        type="button"
+        (click)="openAddModal()"
+        class="px-5 py-2.5 bg-[#FF7F11] hover:bg-[#e57310] text-white rounded-xl text-sm font-bold shadow-lg shadow-orange-500/20 flex items-center gap-2"
+      >
+        <i class="fa-solid fa-plus"></i>
+        Tambah Keunggulan
+      </button>
+
+    </div>
+  </div>
+
+  <!-- PESAN BERHASIL -->
+  @if (successMessage) {
+  <div class="p-4 bg-green-50 border border-green-200 rounded-xl text-green-700 text-sm">
+    <i class="fa-solid fa-circle-check mr-2"></i>
+    {{ successMessage }}
+
+    <button
+      type="button"
+      class="float-right"
+      (click)="successMessage = ''"
+    >
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  }
+
+  <!-- PESAN ERROR -->
+  @if (errorMessage && !showModal) {
+  <div class="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
+    <i class="fa-solid fa-circle-exclamation mr-2"></i>
+    {{ errorMessage }}
+
+    <button
+      type="button"
+      class="float-right"
+      (click)="errorMessage = ''"
+    >
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  }
+
+  <!-- KARTU TABEL -->
+  <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+
+    <!-- PENCARIAN -->
+    <div class="p-5 border-b border-slate-100 bg-slate-50/50">
+
+      <div class="relative w-full">
+
+        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          placeholder="Cari judul atau deskripsi keunggulan..."
+          class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FF7F11]/20"
+        />
+
+      </div>
+
+    </div>
+
+    <!-- TABEL -->
+    <div class="overflow-x-auto">
+
+      <table class="w-full text-left border-collapse">
+
+        <thead class="bg-slate-50 text-slate-500 text-[11px] uppercase font-bold tracking-wider">
+        <tr>
+          <th class="pl-6 pr-3 py-4">No.</th>
+          <th class="px-3 py-4">Judul Keunggulan</th>
+          <th class="px-3 py-4">Deskripsi</th>
+          <th class="px-3 py-4 text-center">Aksi</th>
+        </tr>
+        </thead>
+
+        <tbody class="divide-y divide-slate-100 text-sm">
+
+        <!-- LOADING -->
+        @if (loading) {
+
+        <tr>
+          <td colspan="4" class="p-12 text-center text-slate-500">
+            <i class="fa-solid fa-spinner fa-spin text-2xl mb-3"></i>
+            <p>Memuat data keunggulan...</p>
+          </td>
+        </tr>
+
+        } @else {
+
+        <!-- DATA KEUNGGULAN -->
+        @for (row of filteredData; track row.id_keunggulan) {
+
+        <tr class="hover:bg-slate-50/80 transition-colors">
+
+          <!-- NOMOR URUT -->
+          <td class="pl-6 py-4">
+                  <span class="w-9 h-9 flex items-center justify-center rounded-full bg-orange-50 text-orange-600 font-bold text-xs">
+                    {{ row.urutan < 10 ? '0' + row.urutan : row.urutan }}
+                  </span>
+          </td>
+
+          <!-- JUDUL -->
+          <td class="px-3 py-4">
+            <div class="font-semibold text-slate-800">
+              {{ row.judul }}
+            </div>
+          </td>
+
+          <!-- DESKRIPSI -->
+          <td class="px-3 py-4">
+            <div class="text-xs text-slate-500 max-w-[450px] leading-relaxed">
+              {{ row.deskripsi }}
+            </div>
+          </td>
+
+          <!-- AKSI -->
+          <td class="px-3 py-4">
+
+            <div class="flex items-center justify-center gap-2">
+
+              <button
+                type="button"
+                title="Edit"
+                (click)="openEditModal(row)"
+                class="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:text-blue-600 hover:bg-blue-50"
+              >
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
+
+              <button
+                type="button"
+                title="Hapus"
+                [disabled]="deletingId === row.id_keunggulan"
+                (click)="deleteKeunggulan(row)"
+                class="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:text-red-600 hover:bg-red-50 disabled:opacity-50"
+              >
+                @if (deletingId === row.id_keunggulan) {
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                } @else {
+                <i class="fa-solid fa-trash"></i>
+                }
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        }
+
+        <!-- DATA KOSONG -->
+        @if (filteredData.length === 0) {
+
+        <tr>
+          <td colspan="4" class="p-12 text-center">
+
+            <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-300 text-2xl">
+              <i class="fa-solid fa-star"></i>
+            </div>
+
+            <h3 class="text-slate-800 font-bold">
+              Data Keunggulan Tidak Ditemukan
+            </h3>
+
+            <p class="text-slate-500 text-sm mt-1">
+              Belum ada data atau kata kunci pencarian tidak cocok.
+            </p>
+
+          </td>
+        </tr>
+
+        }
+
+        }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- FOOTER TABEL -->
+    <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-between items-center text-xs text-slate-500">
+
+      <span>
+        Menampilkan
+        <strong>{{ filteredData.length }}</strong>
+        dari
+        <strong>{{ data.length }}</strong>
+        data keunggulan
+      </span>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- MODAL TAMBAH DAN EDIT -->
+@if (showModal) {
+
+<div
+  class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
+>
+
+  <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden">
+
+    <!-- HEADER MODAL -->
+    <div class="flex items-center justify-between p-6 border-b border-slate-100">
+
+      <div>
+        <h3 class="text-xl font-bold text-[#051D47]">
+          {{ modalMode === 'tambah' ? 'Tambah Keunggulan' : 'Edit Keunggulan' }}
+        </h3>
+
+        <p class="text-xs text-slate-500 mt-1">
+          Lengkapi informasi keunggulan kampus.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        (click)="closeModal()"
+        [disabled]="submitting"
+        class="w-9 h-9 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+      >
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+    </div>
+
+    <!-- FORM -->
+    <form
+      (ngSubmit)="onSubmitForm()"
+      class="p-6 space-y-5"
+    >
+
+      <!-- ERROR MODAL -->
+      @if (errorMessage) {
+      <div class="p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
+        <i class="fa-solid fa-circle-exclamation mr-2"></i>
+        {{ errorMessage }}
+      </div>
+      }
+
+      <!-- JUDUL -->
+      <div>
+
+        <label class="block text-sm font-semibold text-slate-700 mb-2">
+          Judul Keunggulan
+        </label>
+
+        <input
+          type="text"
+          name="judul"
+          [(ngModel)]="form.judul"
+          maxlength="150"
+          required
+          placeholder="Contoh: Pembelajaran Praktik"
+          class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FF7F11]/20 focus:border-[#FF7F11]"
+        />
+
+        <p class="text-xs text-slate-400 mt-2">
+          Maksimal 150 karakter.
+        </p>
+
+      </div>
+
+      <!-- DESKRIPSI -->
+      <div>
+
+        <label class="block text-sm font-semibold text-slate-700 mb-2">
+          Deskripsi Keunggulan
+        </label>
+
+        <textarea
+          name="deskripsi"
+          [(ngModel)]="form.deskripsi"
+          rows="5"
+          required
+          placeholder="Jelaskan keunggulan kampus..."
+          class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#FF7F11]/20 focus:border-[#FF7F11]"
+        ></textarea>
+
+      </div>
+
+      <!-- TOMBOL -->
+      <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
+
+        <button
+          type="button"
+          (click)="closeModal()"
+          [disabled]="submitting"
+          class="px-5 py-2.5 border border-slate-200 text-slate-600 rounded-xl text-sm font-semibold hover:bg-slate-50 disabled:opacity-50"
+        >
+          Batal
+        </button>
+
+        <button
+          type="submit"
+          [disabled]="submitting"
+          class="px-6 py-2.5 bg-[#FF7F11] hover:bg-[#e57310] text-white rounded-xl text-sm font-bold flex items-center gap-2 disabled:opacity-50"
+        >
+
+          @if (submitting) {
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          Menyimpan...
+          } @else {
+          <i class="fa-solid fa-floppy-disk"></i>
+          Simpan
+          }
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+}

@@ -1,0 +1,45 @@
+# ============================================
+# application.properties.example
+# COPILAH file ini jadi application.properties
+# lalu isi konfigurasi lokal kamu.
+# File application.properties TIDAK boleh di-commit!
+# ============================================
+
+
+# ============================================
+# DATABASE POSTGRESQL
+# ============================================
+spring.datasource.url=jdbc:postgresql://localhost:5432/psdku_lumajang
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.datasource.username=postgres
+spring.datasource.password=12345678
+spring.sql.init.mode=never
+
+# ---- JPA / HIBERNATE ----
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+
+# ---- SERVER ----
+server.port=8080
+server.address=0.0.0.0
+
+# ---- FILE UPLOAD ----
+spring.servlet.multipart.max-file-size=25MB
+spring.servlet.multipart.max-request-size=25MB
+
+# ---- JWT ----
+# Ganti dengan secret Base64 milikmu sendiri
+jwt.secret=kWjKb7/bmXn7t+pL6PpxA+f5jN/P0R5cvxx4lpkVd9k=
+jwt.expiration=36000000
+
+# ---- DIREKTORI UPLOAD ----
+dir-uploads=./uploads
+dir-prodi=${dir-uploads}/prodi
+dir-pengumuman=${dir-uploads}/pengumuman
+dir-berita=${dir-uploads}/berita
+dir-pmb=${dir-uploads}/pmb
+dir-kalender_akademik=${dir-uploads}/kalender_akademik
+dir-kurikulum=${dir-uploads}/kurikulum
+dir-dosen=${dir-uploads}/dosen
+dir-user=${dir-uploads}/user

@@ -1,0 +1,17 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.page-card {
+  background: #ffffff;
+  border-radius: 16px;
+}
+
+table {
+  min-width: 700px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
